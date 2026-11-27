@@ -166,10 +166,11 @@ describe('HighlightedText', () => {
     for (const mark of marks) {
       expect(mark.className).toBe('my-hit')
       expect(mark.style.background).toBe('red')
+      expect(mark.style.padding).toBe('')
     }
   })
 
-  it('keeps the default markStyle next to markClassName', () => {
+  it('renders marks with no inline style when markClassName is given without markStyle', () => {
     const { container } = render(
       <HighlightedText text="hello world" patterns={['hello', 'world']} markClassName="my-hit" />
     )
@@ -177,11 +178,32 @@ describe('HighlightedText', () => {
     expect(marks).toHaveLength(2)
     for (const mark of marks) {
       expect(mark.className).toBe('my-hit')
-      expect(mark.style.padding).toBe('2px')
+      expect(mark.hasAttribute('style')).toBe(false)
     }
   })
 
-  it('leaves the mark to the class alone when markStyle is empty', () => {
+  it('applies the default markStyle when neither markClassName nor markStyle is given', () => {
+    const { container } = render(
+      <HighlightedText text="hello world" patterns={['hello', 'world']} />
+    )
+    const marks = container.querySelectorAll('mark')
+    expect(marks).toHaveLength(2)
+    for (const mark of marks) {
+      expect(mark.hasAttribute('class')).toBe(false)
+      expect(mark.style.padding).toBe('2px')
+      expect(mark.style.margin).toBe('-2px')
+    }
+  })
+
+  it('keeps the default markStyle when markClassName is the empty string', () => {
+    const { container } = render(
+      <HighlightedText text="hello" patterns={['hello']} markClassName="" />
+    )
+    const mark = container.querySelector('mark') as HTMLElement
+    expect(mark.style.padding).toBe('2px')
+  })
+
+  it('gives no inline style for an empty markStyle next to a class', () => {
     const { container } = render(
       <HighlightedText text="hello" patterns={['hello']} markClassName="my-hit" markStyle={{}} />
     )
@@ -206,15 +228,6 @@ describe('HighlightedText', () => {
     const marks = container.querySelectorAll('mark')
     expect(marks).toHaveLength(2)
     for (const mark of marks) expect(mark.className).toBe('my-hit')
-  })
-
-  it('renders marks without a class by default', () => {
-    const { container } = render(
-      <HighlightedText text="hello world" patterns={['hello', 'world']} />
-    )
-    const marks = container.querySelectorAll('mark')
-    expect(marks).toHaveLength(2)
-    for (const mark of marks) expect(mark.hasAttribute('class')).toBe(false)
   })
 
   it('returns nothing when text is undefined', () => {

@@ -25,10 +25,13 @@ export function HighlightedText({
   searchNames,
   all,
   options,
-  markStyle = DEFAULT_MARK_STYLE,
+  markStyle,
   markClassName,
 }: HighlightedTextProps) {
   const patterns = useResolvedPatterns(searchNames, all, propPatterns)
+  // The default style is for marks without a class: with a class, the class
+  // decides the whole look unless a markStyle is given explicitly.
+  const style = markStyle ?? (markClassName ? undefined : DEFAULT_MARK_STYLE)
 
   if (text === undefined) return undefined
 
@@ -44,7 +47,7 @@ export function HighlightedText({
       nodes.push(text.substring(cursor, span.start))
     }
     nodes.push(
-      <mark key={span.start} className={markClassName} style={markStyle}>
+      <mark key={span.start} className={markClassName} style={style}>
         {text.substring(span.start, span.end)}
       </mark>
     )

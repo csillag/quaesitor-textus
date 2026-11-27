@@ -104,6 +104,7 @@ describe('HighlightedTrimmedText', () => {
     for (const mark of marks) {
       expect(mark.className).toBe('my-hit')
       expect(mark.style.background).toBe('red')
+      expect(mark.style.padding).toBe('')
     }
   })
 
@@ -117,18 +118,37 @@ describe('HighlightedTrimmedText', () => {
         </span>
       </WithSearch>
     )
-    expect(container.textContent).toContain('…')
+    expect(container.textContent).toContain('\u2026')
     const marks = container.querySelectorAll('mark')
     expect(marks).toHaveLength(2)
-    for (const mark of marks) expect(mark.className).toBe('my-hit')
+    for (const mark of marks) {
+      expect(mark.className).toBe('my-hit')
+      expect(mark.hasAttribute('style')).toBe(false)
+    }
   })
 
-  it('renders marks without a class by default', () => {
+  it('renders marks with no inline style when markClassName is given without markStyle', () => {
+    const { container } = render(
+      <HighlightedTrimmedText text="The quick brown fox" patterns={['quick', 'fox']} markClassName="my-hit" />
+    )
+    const marks = container.querySelectorAll('mark')
+    expect(marks).toHaveLength(2)
+    for (const mark of marks) {
+      expect(mark.className).toBe('my-hit')
+      expect(mark.hasAttribute('style')).toBe(false)
+    }
+  })
+
+  it('applies the default markStyle when neither markClassName nor markStyle is given', () => {
     const { container } = render(
       <HighlightedTrimmedText text="The quick brown fox" patterns={['quick', 'fox']} />
     )
     const marks = container.querySelectorAll('mark')
     expect(marks).toHaveLength(2)
-    for (const mark of marks) expect(mark.hasAttribute('class')).toBe(false)
+    for (const mark of marks) {
+      expect(mark.hasAttribute('class')).toBe(false)
+      expect(mark.style.padding).toBe('2px')
+      expect(mark.style.margin).toBe('-2px')
+    }
   })
 })
