@@ -152,6 +152,71 @@ describe('HighlightedText', () => {
     expect(mark.style.background).toBe('red')
   })
 
+  it('puts markClassName on every mark, together with markStyle', () => {
+    const { container } = render(
+      <HighlightedText
+        text="hello world"
+        patterns={['hello', 'world']}
+        markClassName="my-hit"
+        markStyle={{ background: 'red' }}
+      />
+    )
+    const marks = container.querySelectorAll('mark')
+    expect(marks).toHaveLength(2)
+    for (const mark of marks) {
+      expect(mark.className).toBe('my-hit')
+      expect(mark.style.background).toBe('red')
+    }
+  })
+
+  it('keeps the default markStyle next to markClassName', () => {
+    const { container } = render(
+      <HighlightedText text="hello world" patterns={['hello', 'world']} markClassName="my-hit" />
+    )
+    const marks = container.querySelectorAll('mark')
+    expect(marks).toHaveLength(2)
+    for (const mark of marks) {
+      expect(mark.className).toBe('my-hit')
+      expect(mark.style.padding).toBe('2px')
+    }
+  })
+
+  it('leaves the mark to the class alone when markStyle is empty', () => {
+    const { container } = render(
+      <HighlightedText text="hello" patterns={['hello']} markClassName="my-hit" markStyle={{}} />
+    )
+    const mark = container.querySelector('mark') as HTMLElement
+    expect(mark.className).toBe('my-hit')
+    expect(mark.hasAttribute('style')).toBe(false)
+  })
+
+  it('puts markClassName on marks highlighted from context', async () => {
+    const Setter = () => {
+      const { setQuery } = useSearchContext()
+      React.useEffect(() => { setQuery('hello') }, [setQuery])
+      return null
+    }
+    const { container } = render(
+      <WithSearch>
+        <Setter />
+        <HighlightedText text="hello world, hello" markClassName="my-hit" />
+      </WithSearch>
+    )
+    await act(async () => {})
+    const marks = container.querySelectorAll('mark')
+    expect(marks).toHaveLength(2)
+    for (const mark of marks) expect(mark.className).toBe('my-hit')
+  })
+
+  it('renders marks without a class by default', () => {
+    const { container } = render(
+      <HighlightedText text="hello world" patterns={['hello', 'world']} />
+    )
+    const marks = container.querySelectorAll('mark')
+    expect(marks).toHaveLength(2)
+    for (const mark of marks) expect(mark.hasAttribute('class')).toBe(false)
+  })
+
   it('returns nothing when text is undefined', () => {
     const { container } = render(<HighlightedText text={undefined} />)
     expect(container.firstChild).toBeNull()

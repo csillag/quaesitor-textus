@@ -16,6 +16,7 @@ interface HighlightedTextProps {
   all?: boolean
   options?: SearchOptions
   markStyle?: React.CSSProperties
+  markClassName?: string
 }
 
 export function HighlightedText({
@@ -25,6 +26,7 @@ export function HighlightedText({
   all,
   options,
   markStyle = DEFAULT_MARK_STYLE,
+  markClassName,
 }: HighlightedTextProps) {
   const patterns = useResolvedPatterns(searchNames, all, propPatterns)
 
@@ -42,7 +44,7 @@ export function HighlightedText({
       nodes.push(text.substring(cursor, span.start))
     }
     nodes.push(
-      <mark key={span.start} style={markStyle}>
+      <mark key={span.start} className={markClassName} style={markStyle}>
         {text.substring(span.start, span.end)}
       </mark>
     )

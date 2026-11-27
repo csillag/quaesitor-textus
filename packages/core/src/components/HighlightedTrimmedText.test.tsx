@@ -89,4 +89,46 @@ describe('HighlightedTrimmedText', () => {
     await act(async () => {})
     expect(container.querySelector('mark')?.textContent).toBe('fox')
   })
+
+  it('puts markClassName on every mark, together with markStyle', () => {
+    const { container } = render(
+      <HighlightedTrimmedText
+        text="The quick brown fox"
+        patterns={['quick', 'fox']}
+        markClassName="my-hit"
+        markStyle={{ background: 'red' }}
+      />
+    )
+    const marks = container.querySelectorAll('mark')
+    expect(marks).toHaveLength(2)
+    for (const mark of marks) {
+      expect(mark.className).toBe('my-hit')
+      expect(mark.style.background).toBe('red')
+    }
+  })
+
+  it('puts markClassName on the marks of a trimmed fragment', () => {
+    const longText =
+      'The quick brown fox jumps over the lazy dog and keeps on running through the forest'
+    const { container } = render(
+      <WithSearch query="lazy dog" onSetQuery={() => {}}>
+        <span>
+          <HighlightedTrimmedText text={longText} fragmentLength={40} markClassName="my-hit" all />
+        </span>
+      </WithSearch>
+    )
+    expect(container.textContent).toContain('…')
+    const marks = container.querySelectorAll('mark')
+    expect(marks).toHaveLength(2)
+    for (const mark of marks) expect(mark.className).toBe('my-hit')
+  })
+
+  it('renders marks without a class by default', () => {
+    const { container } = render(
+      <HighlightedTrimmedText text="The quick brown fox" patterns={['quick', 'fox']} />
+    )
+    const marks = container.querySelectorAll('mark')
+    expect(marks).toHaveLength(2)
+    for (const mark of marks) expect(mark.hasAttribute('class')).toBe(false)
+  })
 })

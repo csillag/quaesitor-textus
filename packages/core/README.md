@@ -180,9 +180,16 @@ Looks up the named entry in the context map. When `name` is omitted: if exactly 
 | `searchNames` | `string \| string[]` | Names of context searches whose patterns to highlight. |
 | `all` | `boolean` | Highlight patterns from all context searches. |
 | `options` | `SearchOptions` | Tokenisation options. |
-| `markStyle` | `CSSProperties` | Style applied to `<mark>` elements. |
+| `markStyle` | `CSSProperties` | Style applied to `<mark>` elements. Default: a translucent yellow background, 2px padding and -2px margin. |
+| `markClassName` | `string` | Class applied to every `<mark>` element, next to `markStyle`. Default: no class. |
 
 When none of `searchNames`, `all`, or `patterns` is given, highlights from the single active search automatically (no-op when zero or multiple searches are active).
+
+A design system's class for search hits goes in `markClassName`, so the hits follow its looks (light, dark, high contrast) where an inline style cannot. `markStyle` is an inline style, so where it and the class set the same property, the inline style wins; the default `markStyle` sets the background, padding and margin. Pass `markStyle={{}}` to leave the whole mark to the class.
+
+```tsx
+<HighlightedText text={book.title} searchNames="title" markClassName="my-search-hit" markStyle={{}} />
+```
 
 ### `<HighlightedTrimmedText>`
 

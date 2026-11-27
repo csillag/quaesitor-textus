@@ -12,6 +12,7 @@ interface HighlightedTrimmedTextProps {
   all?: boolean
   options?: SearchOptions
   markStyle?: React.CSSProperties
+  markClassName?: string
 }
 
 export function HighlightedTrimmedText({
@@ -22,6 +23,7 @@ export function HighlightedTrimmedText({
   all,
   options,
   markStyle,
+  markClassName,
 }: HighlightedTrimmedTextProps): React.ReactNode {
   const patterns = useResolvedPatterns(searchNames, all, propPatterns)
   if (text === undefined) return undefined
@@ -34,6 +36,7 @@ export function HighlightedTrimmedText({
       all={all}
       options={options}
       markStyle={markStyle}
+      markClassName={markClassName}
     />
   )
 }
